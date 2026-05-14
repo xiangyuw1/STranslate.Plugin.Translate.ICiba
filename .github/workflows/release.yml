@@ -28,6 +28,18 @@ jobs:
         with:
           path: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
 
+      - name: Get version from tag
+        id: version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Update plugin.json version
+        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+        shell: bash
+        run: |
+          jq --arg v "${{ steps.version.outputs.VERSION }}" '.Version = $v' plugin.json > plugin.json.tmp
+          mv plugin.json.tmp plugin.json
+
       - name: Build
         working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
         run: |
@@ -37,11 +49,6 @@ jobs:
       - name: Package as .spkg
         working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
         run: dotnet msbuild STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
-
-      - name: Get version from tag
-        id: version
-        shell: bash
-        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
