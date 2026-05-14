@@ -24,7 +24,7 @@ public partial class Main : DictionaryPluginBase
 
     public override Control GetSettingUI()
     {
-        _viewModel ??= new SettingsViewModel(this, Settings);
+        _viewModel ??= new SettingsViewModel(this, Settings, Context);
         _settingUi ??= new SettingsView { DataContext = _viewModel };
         return _settingUi;
     }

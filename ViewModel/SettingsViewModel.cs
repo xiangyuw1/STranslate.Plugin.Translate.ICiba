@@ -8,11 +8,13 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly Main _main;
     private readonly Settings _settings;
+    private readonly IPluginContext _context;
 
-    public SettingsViewModel(Main main, Settings settings)
+    public SettingsViewModel(Main main, Settings settings, IPluginContext context)
     {
         _main = main;
         _settings = settings;
+        _context = context;
         _chineseApiId = settings.ChineseApiId ?? "";
         _chineseApiKey = settings.ChineseApiKey ?? "";
     }
@@ -26,8 +28,17 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _validateResult = string.Empty;
 
-    partial void OnChineseApiIdChanged(string value) => _settings.ChineseApiId = value;
-    partial void OnChineseApiKeyChanged(string value) => _settings.ChineseApiKey = value;
+    partial void OnChineseApiIdChanged(string value)
+    {
+        _settings.ChineseApiId = value;
+        _context.SaveSettingStorage<Settings>();
+    }
+
+    partial void OnChineseApiKeyChanged(string value)
+    {
+        _settings.ChineseApiKey = value;
+        _context.SaveSettingStorage<Settings>();
+    }
 
     [RelayCommand]
     private async Task ValidateAsync()
