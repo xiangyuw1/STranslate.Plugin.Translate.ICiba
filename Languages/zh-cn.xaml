@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
-    <sys:String x:Key="STranslate_Plugin_Translate_iCIBA">简介</sys:String>
-    <sys:String x:Key="STranslate_Plugin_Translate_iCIBA_Content">免费词典插件，使用 Free Dictionary API（英文）+ 中文词典 API。无需 API 密钥。</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict">简介</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">免费词典插件。英文查词使用 Free Dictionary API，中文查词使用中文词典 API。仅支持单词查询，不支持句子翻译。无需 API 密钥。</sys:String>
 
 </ResourceDictionary>

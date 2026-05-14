@@ -12,11 +12,11 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
     <ikw:SimpleStackPanel Spacing="12">
-        <ui:SettingsCard Header="{DynamicResource STranslate_Plugin_Translate_iCIBA}">
+        <ui:SettingsCard Header="{DynamicResource STranslate_Plugin_Translate_FreeDict}">
             <ui:SettingsCard.HeaderIcon>
                 <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Info_20_Regular}" />
             </ui:SettingsCard.HeaderIcon>
-            <TextBlock Text="{DynamicResource STranslate_Plugin_Translate_iCIBA_Content}" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource STranslate_Plugin_Translate_FreeDict_Content}" TextWrapping="Wrap" />
         </ui:SettingsCard>
     </ikw:SimpleStackPanel>
 </UserControl>

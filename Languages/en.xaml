@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
-    <sys:String x:Key="STranslate_Plugin_Translate_iCIBA">Introduction</sys:String>
-    <sys:String x:Key="STranslate_Plugin_Translate_iCIBA_Content">Free dictionary plugin using Free Dictionary API (English) + Chinese Dictionary API. No API key required.</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict">Introduction</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">Free dictionary plugin. English lookups via Free Dictionary API, Chinese lookups via Chinese Dictionary API. Single words only, sentences are not supported. No API key required.</sys:String>
 
 </ResourceDictionary>

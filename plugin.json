@@ -1,7 +1,7 @@
 {
   "PluginID": "a1b2c3d4e5f647890abcdef12345678",
   "Name": "FreeDict",
-  "Description": "Free dictionary plugin for STranslate using Free Dictionary API (English) + Chinese Dictionary API",
+  "Description": "Free dictionary plugin for STranslate. English lookups via Free Dictionary API, Chinese lookups via Chinese Dictionary API. No API key required.",
   "Author": "community",
   "Version": "1.0.0",
   "Website": "https://github.com/xiangyuw1/STranslate.Plugin.Translate.FreeDict",

@@ -33,6 +33,13 @@ public partial class Main : DictionaryPluginBase
 
     public override async Task TranslateAsync(string content, DictionaryResult result, CancellationToken cancellationToken = default)
     {
+        // Only support single words, not sentences
+        if (content.Contains(' ') || content.Contains('\t') || content.Contains('\n'))
+        {
+            result.ResultType = DictionaryResultType.NoResult;
+            return;
+        }
+
         if (Util.IsChinese(content))
             await TranslateChineseAsync(content, result, cancellationToken);
         else
