@@ -83,28 +83,14 @@ public partial class Main : DictionaryPluginBase
             foreach (var phonetic in phonetics.EnumerateArray())
             {
                 if (phonetic.TryGetProperty("text", out var text) && !string.IsNullOrEmpty(text.GetString()))
-                    symbol.WordSymbol = text.GetString();
+                    symbol.Phonetic = text.GetString()!;
 
                 if (phonetic.TryGetProperty("audio", out var audio) && !string.IsNullOrEmpty(audio.GetString()))
-                {
-                    var audioUrl = audio.GetString()!;
-                    if (audioUrl.Contains("-uk"))
-                    {
-                        symbol.PhEn = symbol.WordSymbol;
-                        symbol.PhEnMp3 = audioUrl;
-                    }
-                    else if (audioUrl.Contains("-us") || audioUrl.Contains("-au"))
-                    {
-                        symbol.PhAm = symbol.WordSymbol;
-                        symbol.PhAmMp3 = audioUrl;
-                    }
-                    else if (string.IsNullOrEmpty(symbol.PhEnMp3))
-                    {
-                        symbol.PhEnMp3 = audioUrl;
-                    }
-                }
+                    symbol.AudioUrl = audio.GetString()!;
             }
         }
+
+        result.Symbols.Add(symbol);
 
         // Extract meanings
         if (firstEntry.TryGetProperty("meanings", out var meanings) && meanings.ValueKind == JsonValueKind.Array)
@@ -118,6 +104,7 @@ public partial class Main : DictionaryPluginBase
 
                 if (meaning.TryGetProperty("definitions", out var definitions) && definitions.ValueKind == JsonValueKind.Array)
                 {
+                    var dictMean = new DictMean { PartOfSpeech = partOfSpeech };
                     foreach (var def in definitions.EnumerateArray())
                     {
                         if (!def.TryGetProperty("definition", out var defElement))
@@ -126,16 +113,18 @@ public partial class Main : DictionaryPluginBase
                         var definition = defElement.GetString() ?? "";
                         var example = def.TryGetProperty("example", out var exElement) ? exElement.GetString() : null;
 
-                        symbol.Parts.Add(new DictMean
-                        {
-                            Means = $"{partOfSpeech}. {definition}{(string.IsNullOrEmpty(example) ? "" : $"  eg: {example}")}"
-                        });
+                        var entry = string.IsNullOrEmpty(example)
+                            ? definition
+                            : $"{definition}  eg: {example}";
+
+                        dictMean.Means.Add(entry);
                     }
+
+                    if (dictMean.Means.Count > 0)
+                        result.DictMeans.Add(dictMean);
                 }
             }
         }
-
-        result.Symbols.Add(symbol);
     }
 
     #endregion
@@ -153,7 +142,7 @@ public partial class Main : DictionaryPluginBase
         if (!root.TryGetProperty("code", out var codeElement) || codeElement.GetInt32() != 200)
         {
             var msg = root.TryGetProperty("msg", out var msgElement) ? msgElement.GetString() : "Unknown error";
-            result.ResultType = DictionaryResultType.Fail;
+            result.ResultType = DictionaryResultType.Error;
             result.Text = $"API error: {msg}";
             return;
         }
@@ -166,7 +155,9 @@ public partial class Main : DictionaryPluginBase
 
         // Pinyin
         if (root.TryGetProperty("zcpy", out var pinyin) && !string.IsNullOrEmpty(pinyin.GetString()))
-            symbol.WordSymbol = pinyin.GetString();
+            symbol.Phonetic = pinyin.GetString()!;
+
+        result.Symbols.Add(symbol);
 
         // Content/explanation - strip HTML tags
         if (root.TryGetProperty("content", out var contentElement) && !string.IsNullOrEmpty(contentElement.GetString()))
@@ -176,14 +167,22 @@ public partial class Main : DictionaryPluginBase
 
             if (!string.IsNullOrEmpty(cleanContent))
             {
-                symbol.Parts.Add(new DictMean { Means = cleanContent });
+                result.DictMeans.Add(new DictMean
+                {
+                    PartOfSpeech = "释义",
+                    Means = { cleanContent }
+                });
             }
         }
 
         // Part of speech
         if (root.TryGetProperty("cx", out var cx) && !string.IsNullOrEmpty(cx.GetString()))
         {
-            symbol.Parts.Add(new DictMean { Means = $"词性: {cx.GetString()}" });
+            result.DictMeans.Add(new DictMean
+            {
+                PartOfSpeech = "词性",
+                Means = { cx.GetString()! }
+            });
         }
 
         // Network explanation
@@ -192,11 +191,13 @@ public partial class Main : DictionaryPluginBase
             var networkMeaning = HtmlTagRegex().Replace(wljs.GetString()!, "").Trim();
             if (!string.IsNullOrEmpty(networkMeaning))
             {
-                symbol.Parts.Add(new DictMean { Means = $"网络释义: {networkMeaning}" });
+                result.DictMeans.Add(new DictMean
+                {
+                    PartOfSpeech = "网络释义",
+                    Means = { networkMeaning }
+                });
             }
         }
-
-        result.Symbols.Add(symbol);
     }
 
     #endregion
