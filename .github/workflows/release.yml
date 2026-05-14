@@ -1,0 +1,49 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Checkout STranslate (for Plugin SDK)
+        uses: actions/checkout@v4
+        with:
+          repository: ZGGSONG/STranslate
+          path: _stranslate
+
+      - name: Checkout plugin repo
+        uses: actions/checkout@v4
+        with:
+          path: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+
+      - name: Build
+        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+        run: |
+          dotnet restore STranslate.Plugin.Translate.FreeDict.csproj
+          dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Release
+
+      - name: Package as .spkg
+        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+        run: dotnet msbuild STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
+
+      - name: Get version from tag
+        id: version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ steps.version.outputs.VERSION }}
+          files: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict/.artifacts/Release/Plugins/STranslate.Plugin.Translate.FreeDict/plugins/*.spkg
+          generate_release_notes: true
