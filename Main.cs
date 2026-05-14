@@ -1,7 +1,11 @@
 using STranslate.Plugin.Translate.FreeDict.View;
 using STranslate.Plugin.Translate.FreeDict.ViewModel;
+using System;
+using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Controls;
 
 namespace STranslate.Plugin.Translate.FreeDict;
@@ -9,7 +13,9 @@ namespace STranslate.Plugin.Translate.FreeDict;
 public partial class Main : DictionaryPluginBase
 {
     private const string EnglishApiUrl = "https://api.dictionaryapi.dev/api/v2/entries/en/{0}";
-    private const string ChineseApiUrl = "https://cn.apihz.cn/api/zici/chaciyu.php?id=88888888&key=88888888&words={0}";
+    private const string ChineseApiUrl = "https://cn.apihz.cn/api/zici/chaciyu.php?id={0}&key={1}&words={2}";
+    private const string DefaultChineseApiId = "88888888";
+    private const string DefaultChineseApiKey = "88888888";
 
     private Control? _settingUi;
     private SettingsViewModel? _viewModel;
@@ -18,7 +24,7 @@ public partial class Main : DictionaryPluginBase
 
     public override Control GetSettingUI()
     {
-        _viewModel ??= new SettingsViewModel();
+        _viewModel ??= new SettingsViewModel(this, Settings);
         _settingUi ??= new SettingsView { DataContext = _viewModel };
         return _settingUi;
     }
@@ -31,15 +37,36 @@ public partial class Main : DictionaryPluginBase
 
     public override void Dispose() { }
 
+    public async Task<string> ValidateAsync()
+    {
+        try
+        {
+            var useCustomKeys = !string.IsNullOrEmpty(Settings.ChineseApiId) && !string.IsNullOrEmpty(Settings.ChineseApiKey);
+            if (!useCustomKeys)
+                return "⚠ 未配置自定义 ID 和 KEY，将使用公共密钥";
+
+            var apiId = Settings.ChineseApiId;
+            var apiKey = Settings.ChineseApiKey;
+            var url = string.Format(ChineseApiUrl, apiId, apiKey, Uri.EscapeDataString("你好"));
+            var response = await Context.HttpService.GetAsync(url, CancellationToken.None);
+
+            var doc = JsonDocument.Parse(response);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("code", out var codeElement) && codeElement.GetInt32() == 200)
+                return "✓ 验证成功，密钥可用";
+
+            var msg = root.TryGetProperty("msg", out var msgElement) ? msgElement.GetString() : "未知错误";
+            return $"✗ 验证失败: {msg}";
+        }
+        catch (Exception ex)
+        {
+            return $"✗ 验证异常: {ex.Message}";
+        }
+    }
+
     public override async Task TranslateAsync(string content, DictionaryResult result, CancellationToken cancellationToken = default)
     {
-        // Only support single words, not sentences
-        if (content.Contains(' ') || content.Contains('\t') || content.Contains('\n'))
-        {
-            result.ResultType = DictionaryResultType.NoResult;
-            return;
-        }
-
         if (Util.IsChinese(content))
             await TranslateChineseAsync(content, result, cancellationToken);
         else
@@ -140,7 +167,10 @@ public partial class Main : DictionaryPluginBase
 
     private async Task TranslateChineseAsync(string content, DictionaryResult result, CancellationToken cancellationToken)
     {
-        var url = string.Format(ChineseApiUrl, Uri.EscapeDataString(content));
+        var useCustomKeys = !string.IsNullOrEmpty(Settings.ChineseApiId) && !string.IsNullOrEmpty(Settings.ChineseApiKey);
+        var apiId = useCustomKeys ? Settings.ChineseApiId : DefaultChineseApiId;
+        var apiKey = useCustomKeys ? Settings.ChineseApiKey : DefaultChineseApiKey;
+        var url = string.Format(ChineseApiUrl, apiId, apiKey, Uri.EscapeDataString(content));
         var response = await Context.HttpService.GetAsync(url, cancellationToken);
 
         var doc = JsonDocument.Parse(response);

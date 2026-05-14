@@ -4,6 +4,12 @@
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <sys:String x:Key="STranslate_Plugin_Translate_FreeDict">Introduction</sys:String>
-    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">Free dictionary plugin. English lookups via Free Dictionary API, Chinese lookups via Chinese Dictionary API. Single words only, sentences are not supported. No API key required.</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">Free dictionary plugin. English lookups via Free Dictionary API, Chinese lookups via Chinese Dictionary API. Single words only, sentences are not supported. English dictionary requires no API key. Chinese dictionary uses public keys by default — it is recommended to provide your own for a better experience.</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Header">Chinese API Configuration</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Description">The Chinese Dictionary API uses a public ID and KEY by default, which has rate limits. You can register at apihz.cn to get your own ID and KEY for dedicated rate limits. Takes effect immediately, leave empty to use public keys.</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Link">👉 Click to register at apihz.cn</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiId_Label">API ID:</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Label">API KEY:</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Validate_Button">Validate Key</sys:String>
 
 </ResourceDictionary>

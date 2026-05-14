@@ -11,12 +11,60 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
-    <ikw:SimpleStackPanel Spacing="12">
-        <ui:SettingsCard Header="{DynamicResource STranslate_Plugin_Translate_FreeDict}">
-            <ui:SettingsCard.HeaderIcon>
-                <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Info_20_Regular}" />
-            </ui:SettingsCard.HeaderIcon>
-            <TextBlock Text="{DynamicResource STranslate_Plugin_Translate_FreeDict_Content}" TextWrapping="Wrap" />
-        </ui:SettingsCard>
-    </ikw:SimpleStackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ikw:SimpleStackPanel Spacing="12" Margin="0,0,0,12">
+            <!-- 简介说明 -->
+            <ui:SettingsCard
+                Description="{DynamicResource STranslate_Plugin_Translate_FreeDict_Content}"
+                Header="{DynamicResource STranslate_Plugin_Translate_FreeDict}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Info_20_Regular}" />
+                </ui:SettingsCard.HeaderIcon>
+            </ui:SettingsCard>
+
+            <!-- 中文 API 配置 -->
+            <ui:SettingsCard
+                Description="{DynamicResource STranslate_Plugin_Translate_FreeDict_ApiKey_Description}"
+                Header="{DynamicResource STranslate_Plugin_Translate_FreeDict_ApiKey_Header}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Key_20_Regular}" />
+                </ui:SettingsCard.HeaderIcon>
+                <ikw:SimpleStackPanel Spacing="8">
+                    <TextBlock>
+                        <Hyperlink NavigateUri="https://www.apihz.cn/" RequestNavigate="Hyperlink_OnRequestNavigate">
+                            <Run Text="{DynamicResource STranslate_Plugin_Translate_FreeDict_ApiKey_Link}" />
+                        </Hyperlink>
+                    </TextBlock>
+                    <ikw:SimpleStackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            MinWidth="70"
+                            VerticalAlignment="Center"
+                            Text="{DynamicResource STranslate_Plugin_Translate_FreeDict_ApiId_Label}" />
+                        <TextBox
+                            MinWidth="250"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ChineseApiId, UpdateSourceTrigger=PropertyChanged}" />
+                    </ikw:SimpleStackPanel>
+                    <ikw:SimpleStackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            MinWidth="70"
+                            VerticalAlignment="Center"
+                            Text="{DynamicResource STranslate_Plugin_Translate_FreeDict_ApiKey_Label}" />
+                        <TextBox
+                            MinWidth="250"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ChineseApiKey, UpdateSourceTrigger=PropertyChanged}" />
+                    </ikw:SimpleStackPanel>
+                    <ikw:SimpleStackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Command="{Binding ValidateCommand}"
+                            Content="{DynamicResource STranslate_Plugin_Translate_FreeDict_Validate_Button}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Text="{Binding ValidateResult}" />
+                    </ikw:SimpleStackPanel>
+                </ikw:SimpleStackPanel>
+            </ui:SettingsCard>
+        </ikw:SimpleStackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -4,6 +4,12 @@
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <sys:String x:Key="STranslate_Plugin_Translate_FreeDict">简介</sys:String>
-    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">免费词典插件。英文查词使用 Free Dictionary API，中文查词使用中文词典 API。仅支持单词查询，不支持句子翻译。无需 API 密钥。</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Content">免费词典插件。英文查词使用 Free Dictionary API，中文查词使用中文词典 API。仅支持单词查询，不支持句子翻译。英文词典无需 API 密钥，中文词典默认使用公共密钥，建议填写自己的密钥以获得更好的体验。</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Header">中文 API 配置</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Description">中文词典 API 默认使用公共 ID 和 KEY，调用频次受限。您可以在接口盒子（apihz.cn）注册并获取自己的 ID 和 KEY，以获得独立的调用频次。填写后立即生效，留空则使用公共密钥。</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Link">👉 点击前往接口盒子注册</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiId_Label">API ID：</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_ApiKey_Label">API KEY：</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Translate_FreeDict_Validate_Button">验证密钥</sys:String>
 
 </ResourceDictionary>

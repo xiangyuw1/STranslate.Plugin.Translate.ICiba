@@ -4,7 +4,8 @@
 - STranslate.Plugin.Translate.FreeDict is a community-maintained dictionary plugin for [STranslate](https://github.com/ZGGSONG/STranslate).
 - It provides free word lookups using [Free Dictionary API](https://dictionaryapi.dev/) (English) and [Chinese Dictionary API](https://www.apihz.cn/) (Chinese).
 - No API key is required for either service.
-- This plugin only supports single-word lookups; sentence input is silently rejected.
+- This plugin supports single-word and phrase lookups using free dictionary APIs.
+- This plugin is no longer bundled with STranslate; users install it manually via the `.spkg` package.
 
 ## Key paths
 - `Main.cs` — Core plugin logic: language detection, API calls, result parsing.
@@ -19,24 +20,31 @@
 - `.github/workflows/release.yml` — CI workflow: builds Release and publishes `.spkg` on tag push.
 
 ## Developer commands
-- **Build (Debug)** — requires STranslate source tree at `../../` relative to this plugin:
+- **Build (Debug)** — builds DLL only:
   ```powershell
   dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Debug
   ```
-- **Build (Release)**:
+- **Build (Release)** — builds DLL only:
   ```powershell
   dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Release
   ```
-- **Package as .spkg**:
+- **Package as .spkg** — builds and creates plugin package:
   ```powershell
   dotnet msbuild STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
   ```
   Output: `.artifacts/Release/Plugins/STranslate.Plugin.Translate.FreeDict/plugins/STranslate.Plugin.Translate.FreeDict.spkg`
-- **Important**: Close STranslate before building; the build locks `STranslate.Plugin.dll`.
+
+> **Note**: `dotnet build` only produces the DLL. To get the `.spkg` plugin package, you must run the `PackageAsSpkg` target separately.
+
+### Standalone Plugin Build Notes
+- This project references `STranslate.Plugin` via NuGet package, not ProjectReference.
+- The `PackageAsSpkg` target is provided by the `STranslate.Plugin` NuGet package's `.targets` file.
+- Output paths are relative to the project root (e.g., `.artifacts/`), not `..\..\`.
+- The plugin can be built independently without the STranslate source tree.
 
 ## Architecture notes
 - The plugin extends `DictionaryPluginBase` from `STranslate.Plugin` SDK.
-- `TranslateAsync` is the entry point: it checks for spaces/tabs/newlines to reject sentences, then routes to `TranslateEnglishAsync` or `TranslateChineseAsync` based on `Util.IsChinese()`.
+- `TranslateAsync` is the entry point: it routes to `TranslateEnglishAsync` or `TranslateChineseAsync` based on `Util.IsChinese()`.
 - English API returns JSON array; Chinese API returns a JSON object with `code: 200` on success.
 - Results are populated into `DictionaryResult` with `Symbol` (phonetic/audio) and `DictMean` (part of speech + meanings).
 - `DictMean.Means` is `ObservableCollection<string>`, not a plain string. Use `collection.Add(item)` syntax.
@@ -50,12 +58,12 @@
 
 ## CI/CD
 - Pushing a tag like `v1.0.0` triggers `.github/workflows/release.yml`.
-- The workflow checks out ZGGSONG/STranslate (for Plugin SDK), then checks out this repo into `src/Plugins/`, builds Release, runs `PackageAsSpkg`, and creates a GitHub Release with the `.spkg` file.
+- The workflow builds Release and publishes `.spkg` as a GitHub Release asset.
 - To release: `git tag v1.0.0 && git push origin v1.0.0`
 
 ## Notes for agents
-- This repo is designed to be used as a git submodule at `src/Plugins/STranslate.Plugin.Translate.FreeDict/` inside the STranslate repository.
-- The `.csproj` uses relative paths (`..\..\STranslate.Plugin\STranslate.Plugin.csproj`) to reference the Plugin SDK. Do not change this to an absolute path.
+- This repo is designed to be used as a standalone plugin project, not as a git submodule.
+- The `.csproj` uses NuGet package reference for `STranslate.Plugin`, not ProjectReference with relative paths.
 - Code style follows the parent STranslate project: 4-space indentation, block-scoped namespaces, file-scoped namespaces preferred for new files.
 - Documentation and comments should be written in Simplified Chinese for consistency with the parent project; code identifiers remain in English.
 - Do not add external NuGet dependencies unless absolutely necessary; the plugin SDK provides all required services via `IPluginContext`.
