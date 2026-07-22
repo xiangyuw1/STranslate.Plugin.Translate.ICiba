@@ -58,4 +58,4 @@ jobs:
           body_path: CHANGELOG.md
           draft: false
           files: |
-            ./.artifacts/plugins/*.spkg
+            ./.artifacts/Release/Plugins/*/plugins/*.spkg
