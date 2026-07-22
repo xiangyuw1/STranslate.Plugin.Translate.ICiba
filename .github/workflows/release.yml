@@ -58,4 +58,4 @@ jobs:
           body_path: CHANGELOG.md
           draft: false
           files: |
-            ./.artifacts/Release/Plugins/*/plugins/*.spkg
+            ./STranslate.Plugin.Translate.FreeDict/.artifacts/Release/Plugins/*/plugins/*.spkg
