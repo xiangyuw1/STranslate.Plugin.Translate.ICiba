@@ -3,7 +3,7 @@
   "Name": "FreeDict",
   "Description": "Free dictionary plugin for STranslate. English lookups via Free Dictionary API, Chinese lookups via Chinese Dictionary API. No API key required.",
   "Author": "community",
-  "Version": "1.0.0",
+  "Version": "1.1.2",
   "Website": "https://github.com/xiangyuw1/STranslate.Plugin.Translate.FreeDict",
   "ExecuteFileName": "STranslate.Plugin.Translate.FreeDict.dll",
   "IconPath": "icon.png"
