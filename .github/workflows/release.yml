@@ -1,32 +1,27 @@
-name: Build and Release
+name: Public Plugin
+
+permissions:
+  contents: write
 
 on:
+  release:
+    types: [published]
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 jobs:
   build:
     runs-on: windows-latest
-    permissions:
-      contents: write
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
-
-      - name: Checkout STranslate (for Plugin SDK)
-        uses: actions/checkout@v4
-        with:
-          repository: ZGGSONG/STranslate
-          path: _stranslate
-
-      - name: Checkout plugin repo
-        uses: actions/checkout@v4
-        with:
-          path: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+          dotnet-version: "10.0.x"
 
       - name: Get version from tag
         id: version
@@ -34,25 +29,33 @@ jobs:
         run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
 
       - name: Update plugin.json version
-        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
         shell: bash
         run: |
           jq --arg v "${{ steps.version.outputs.VERSION }}" '.Version = $v' plugin.json > plugin.json.tmp
           mv plugin.json.tmp plugin.json
+        working-directory: STranslate.Plugin.Translate.FreeDict
 
       - name: Build
-        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+        shell: pwsh
         run: |
-          dotnet restore STranslate.Plugin.Translate.FreeDict.csproj
-          dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Release
+          Write-Host "Repo name from github.event.repository.name: $env:REPO_NAME"
+          dotnet build ".\$env:REPO_NAME\$env:REPO_NAME.csproj" --configuration Release --no-incremental --force
 
       - name: Package as .spkg
-        working-directory: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict
-        run: dotnet msbuild STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+        shell: pwsh
+        run: |
+          dotnet msbuild ".\$env:REPO_NAME\$env:REPO_NAME.csproj" -t:PackageAsSpkg -p:Configuration=Release
 
-      - name: Create Release
+      - name: Release
         uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
         with:
-          name: v${{ steps.version.outputs.VERSION }}
-          files: _stranslate/src/Plugins/STranslate.Plugin.Translate.FreeDict/.artifacts/Release/Plugins/STranslate.Plugin.Translate.FreeDict/plugins/*.spkg
-          generate_release_notes: true
+          tag_name: ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          draft: false
+          files: |
+            ./.artifacts/plugins/*.spkg

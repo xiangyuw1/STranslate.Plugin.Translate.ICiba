@@ -8,29 +8,30 @@
 - This plugin is no longer bundled with STranslate; users install it manually via the `.spkg` package.
 
 ## Key paths
-- `Main.cs` — Core plugin logic: language detection, API calls, result parsing.
-- `plugin.json` — Plugin metadata (ID, name, version, DLL filename).
-- `Settings.cs` — Plugin settings class (currently empty, reserved for future use).
-- `Util.cs` — Utility methods (Chinese character detection).
-- `STranslate.Plugin.Translate.FreeDict.csproj` — Project file targeting `net10.0-windows`.
-- `View/SettingsView.xaml` + `View/SettingsView.xaml.cs` — Settings UI panel.
-- `ViewModel/SettingsViewModel.cs` — Settings view model (currently empty).
-- `Languages/*.xaml` — WPF resource dictionaries for UI localization (en, zh-cn).
-- `icon.png` — Plugin icon displayed in STranslate.
+- `STranslate.Plugin.Translate.FreeDict/` — Project directory (must match repo name for plugin marketplace).
+  - `Main.cs` — Core plugin logic: language detection, API calls, result parsing.
+  - `plugin.json` — Plugin metadata (ID, name, version, DLL filename).
+  - `Settings.cs` — Plugin settings class (currently empty, reserved for future use).
+  - `Util.cs` — Utility methods (Chinese character detection).
+  - `STranslate.Plugin.Translate.FreeDict.csproj` — Project file targeting `net10.0-windows`.
+  - `View/SettingsView.xaml` + `View/SettingsView.xaml.cs` — Settings UI panel.
+  - `ViewModel/SettingsViewModel.cs` — Settings view model (currently empty).
+  - `Languages/*.xaml` — WPF resource dictionaries for UI localization (en, zh-cn).
+  - `icon.png` — Plugin icon displayed in STranslate.
 - `.github/workflows/release.yml` — CI workflow: builds Release and publishes `.spkg` on tag push.
 
 ## Developer commands
 - **Build (Debug)** — builds DLL only:
   ```powershell
-  dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Debug
+  dotnet build STranslate.Plugin.Translate.FreeDict/STranslate.Plugin.Translate.FreeDict.csproj --configuration Debug
   ```
 - **Build (Release)** — builds DLL only:
   ```powershell
-  dotnet build STranslate.Plugin.Translate.FreeDict.csproj --configuration Release
+  dotnet build STranslate.Plugin.Translate.FreeDict/STranslate.Plugin.Translate.FreeDict.csproj --configuration Release
   ```
 - **Package as .spkg** — builds and creates plugin package:
   ```powershell
-  dotnet msbuild STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
+  dotnet msbuild STranslate.Plugin.Translate.FreeDict/STranslate.Plugin.Translate.FreeDict.csproj -t:PackageAsSpkg -p:Configuration=Release
   ```
   Output: `.artifacts/Release/Plugins/STranslate.Plugin.Translate.FreeDict/plugins/STranslate.Plugin.Translate.FreeDict.spkg`
 
